@@ -14,6 +14,9 @@ export const COMPETITION = {
   // /week-for-change/winner page printed as a QR code on the dinner
   // thank-you cards. Leave null until the winner is chosen.
   winnerId: "93" as string | null,
+  // Shown on the winner page only, with the writer's permission. The poem
+  // itself stays published anonymously on the journal.
+  winnerName: "Zahrah Rahman" as string | null,
   // From this moment the competition page shows a "The winner" tab and a
   // banner linking to winnerPath. The Grand Dinner is on 29 November; this
   // is the start of that day in Ireland (GMT in November). The page is

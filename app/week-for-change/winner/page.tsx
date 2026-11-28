@@ -52,7 +52,11 @@ async function loadWinner() {
 
   if (!poem) return null;
 
-  if (poem.is_anonymous) return { poem, writerName: null };
+  // The winner agreed to be named here even though the poem is published
+  // anonymously on the journal.
+  if (COMPETITION.winnerName) return { poem, writerName: COMPETITION.winnerName, linkToProfile: false };
+
+  if (poem.is_anonymous) return { poem, writerName: null, linkToProfile: false };
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -60,7 +64,7 @@ async function loadWinner() {
     .eq("id", poem.user_id)
     .maybeSingle<{ display_name: string | null }>();
 
-  return { poem, writerName: profile?.display_name || "Qalam Writer" };
+  return { poem, writerName: profile?.display_name || "Qalam Writer", linkToProfile: true };
 }
 
 export default async function WinningPoemPage() {
@@ -109,12 +113,16 @@ export default async function WinningPoemPage() {
                 {winner.writerName ? (
                   <>
                     by{" "}
-                    <Link
-                      href={`/writers/${winner.poem.user_id}`}
-                      className="font-medium text-[#FBF6EC] hover:underline"
-                    >
-                      {winner.writerName}
-                    </Link>
+                    {winner.linkToProfile ? (
+                      <Link
+                        href={`/writers/${winner.poem.user_id}`}
+                        className="font-medium text-[#FBF6EC] hover:underline"
+                      >
+                        {winner.writerName}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-[#FBF6EC]">{winner.writerName}</span>
+                    )}
                   </>
                 ) : (
                   "by an anonymous writer"
