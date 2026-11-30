@@ -476,6 +476,16 @@ export default function ArticleView({
           </p>
         )}
 
+        {/* AUTHOR ONLY: edits go through review and keep the original date */}
+        {currentUserId && currentUserId === article.user_id && (
+          <Link
+            href={`/journal/${id}/edit`}
+            className={`${inter.className} mt-6 inline-block text-sm font-medium text-[#053400] underline-offset-4 hover:underline`}
+          >
+            Edit this piece
+          </Link>
+        )}
+
         {/* WRITER */}
         <div className="mt-8 flex items-center gap-4 border-b border-[#DCD4C9] pb-10">
 

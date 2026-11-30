@@ -36,10 +36,19 @@ interface Writer {
   display_name: string | null;
 }
 
+interface PendingEdit {
+  id: number;
+  draft_id: number;
+  user_id: string;
+  title: string;
+  created_at: string;
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [writers, setWriters] = useState<Writer[]>([]);
+  const [edits, setEdits] = useState<PendingEdit[]>([]);
 
   useEffect(() => {
     loadDrafts();
@@ -61,10 +70,20 @@ export default function AdminPage() {
       .eq("status", "submitted")
       .order("submitted_at", { ascending: true });
 
+    // Edits writers have sent in to already-published pieces
+    const { data: editRows } = await supabase
+      .from("draft_edits")
+      .select("id, draft_id, user_id, title, created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+    setEdits(editRows ?? []);
+
     if (!error && data) {
       setDrafts(data);
 
-      const authorIds = Array.from(new Set(data.map((draft) => draft.user_id)));
+      const authorIds = Array.from(
+        new Set([...data.map((draft) => draft.user_id), ...(editRows ?? []).map((edit) => edit.user_id)])
+      );
 
       if (authorIds.length > 0) {
         const { data: writerData } = await supabase
@@ -191,7 +210,40 @@ export default function AdminPage() {
             );
           })}
 
-          {drafts.length === 0 && (
+          {edits.length > 0 && (
+            <div className="pt-4">
+              <h2 className={`${poppins.className} mb-1 text-2xl font-medium text-[#053400]`}>
+                Edits to published pieces
+              </h2>
+              <p className={`${inter.className} mb-4 text-sm text-[#81766D]`}>
+                These pieces are live and unchanged. Approving an edit updates the text only; the date and position stay the same.
+              </p>
+              <div className="space-y-3">
+                {edits.map((edit) => (
+                  <Link
+                    key={edit.id}
+                    href={`/admin/edits/${edit.id}`}
+                    className="flex items-center justify-between gap-4 rounded-xl border border-[#DCD4C9] bg-[#E9E2D8] p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div className="min-w-0">
+                      <span className={`${inter.className} rounded-full bg-[#F5E6C8] px-3 py-1 text-xs text-[#8A6A1E]`}>
+                        Edit
+                      </span>
+                      <h3 className={`${poppins.className} mt-2 truncate text-xl font-medium text-[#46382F]`}>
+                        {edit.title || "Untitled"}
+                      </h3>
+                      <p className={`${inter.className} mt-1 text-sm text-[#81766D]`}>
+                        {getWriter(edit.user_id)?.display_name || "Qalam Writer"}
+                      </p>
+                    </div>
+                    <span className={`${inter.className} shrink-0 text-sm text-[#81766D]`}>Review →</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {drafts.length === 0 && edits.length === 0 && (
             <div className="rounded-xl border border-dashed border-[#DCD4C9] p-10 text-center">
               <p className={`${inter.className} text-[#70655C]`}>
                 No submitted articles.

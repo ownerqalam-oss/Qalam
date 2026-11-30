@@ -52,6 +52,9 @@ export default function DashboardPage() {
   const [uploading, setUploading] = useState(false);
   const [draftToDelete, setDraftToDelete] = useState<string | null>(null);
 
+  const [editStates, setEditStates] = useState<
+    Record<string, { status: string; feedback: string | null }>
+  >({});
   const [editingProfile, setEditingProfile] = useState(false);
   const [editName, setEditName] = useState("");
   const [editBio, setEditBio] = useState("");
@@ -96,6 +99,24 @@ export default function DashboardPage() {
 
       if (draftData) {
         setDrafts(draftData);
+      }
+
+      /*
+       * LOAD EDITS to published pieces (the latest per piece)
+       */
+      const { data: editData } = await supabase
+        .from("draft_edits")
+        .select("draft_id, status, feedback, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (editData) {
+        const latest: Record<string, { status: string; feedback: string | null }> = {};
+        for (const row of editData) {
+          const key = String(row.draft_id);
+          if (!latest[key]) latest[key] = { status: row.status, feedback: row.feedback };
+        }
+        setEditStates(latest);
       }
 
       /*
@@ -391,7 +412,11 @@ export default function DashboardPage() {
       >
 
         <Link
-          href={`/editor?id=${draft.id}`}
+          href={
+            draft.status === "published"
+              ? `/journal/${draft.id}/edit`
+              : `/editor?id=${draft.id}`
+          }
           className="flex-1"
         >
 
@@ -413,6 +438,12 @@ export default function DashboardPage() {
               {draft.status}
             </span>
 
+            {draft.status === "published" && editStates[String(draft.id)]?.status === "pending" && (
+              <span className={`${bodyFont} rounded-full bg-gold-100 px-3 py-1 text-xs text-gold-700`}>
+                Edit under review
+              </span>
+            )}
+
           </div>
 
           <h3
@@ -431,6 +462,13 @@ export default function DashboardPage() {
                 )
               : ""}
           </p>
+
+          {draft.status === "published" && editStates[String(draft.id)]?.status === "rejected" && (
+            <p className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+              <span className="font-medium">Your edit was sent back: </span>
+              {editStates[String(draft.id)]?.feedback}
+            </p>
+          )}
 
           {draft.status === "rejected" && draft.feedback && (
             <p className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">

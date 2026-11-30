@@ -82,6 +82,12 @@ export default function EditorContent() {
         return;
       }
 
+      // A published piece is changed through a reviewed edit, never directly
+      if (data?.status === "published") {
+        router.replace(`/journal/${data.id}/edit`);
+        return;
+      }
+
       if (data) {
         setTitle(data.title ?? "");
         setContent(data.content ?? "");
@@ -97,7 +103,7 @@ export default function EditorContent() {
     }
 
     loadDraft();
-  }, [draftId]);
+  }, [draftId, router]);
 
   /*
    * Save draft.
