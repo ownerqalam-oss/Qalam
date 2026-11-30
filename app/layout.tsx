@@ -74,6 +74,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // The homepage intro's inline script sets data-intro on <html> before React loads.
+      suppressHydrationWarning
       className={`${poppins.variable} ${inter.variable} ${amiri.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { COMPETITION, isWinnerRevealed } from "../../lib/competition";
+import { COMPETITION, isWinnerPopupActive } from "../../lib/competition";
 import { serif } from "./fonts";
 
 /**
@@ -17,7 +17,7 @@ export default function WinnerPopup() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!isWinnerRevealed()) return;
+    if (!isWinnerPopupActive()) return;
     try {
       if (localStorage.getItem(DISMISS_KEY) === "1") return;
     } catch {}

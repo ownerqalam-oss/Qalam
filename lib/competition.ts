@@ -23,10 +23,17 @@ export const COMPETITION = {
   // regenerated every few minutes, so it appears shortly after this time.
   winnerRevealsAt: new Date("2026-11-29T00:00:00Z"),
   winnerPath: "/week-for-change/winner",
+  // The homepage pop-up about the winner is shown until this moment
+  // (two weeks from 30 November). The winner tab and banner stay.
+  winnerPopupUntil: new Date("2026-12-14T00:00:00Z"),
 };
 
 export function isWinnerRevealed(now = new Date()) {
   return !!COMPETITION.winnerId && now >= COMPETITION.winnerRevealsAt;
+}
+
+export function isWinnerPopupActive(now = new Date()) {
+  return isWinnerRevealed(now) && now < COMPETITION.winnerPopupUntil;
 }
 
 export const COMPETITION_EDITOR_URL = `/editor?type=poetry&competition=${COMPETITION.slug}`;
