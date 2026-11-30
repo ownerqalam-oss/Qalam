@@ -13,6 +13,7 @@ import { ButtonLink } from "../components/ui/Button";
 import { Card, CardLink } from "../components/ui/Card";
 import { prompts, getRandomPrompt } from "../lib/prompts";
 import BookIntro from "../components/home/BookIntro";
+import WinnerPopup from "../components/home/WinnerPopup";
 import IlluminatedPlate from "../components/home/IlluminatedPlate";
 import { serif } from "../components/home/fonts";
 
@@ -153,6 +154,7 @@ export default function Home() {
     <main className="min-h-screen bg-cream text-ink-900">
 
       <BookIntro targetId="hero-plate" />
+      <WinnerPopup />
 
       {/* HERO: the Al-Qalam verse in its illuminated frame */}
       <section className={`${serif.variable} mx-auto w-full max-w-[1240px] px-5 md:px-12`}>
