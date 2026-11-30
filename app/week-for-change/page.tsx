@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "../../lib/seo";
 import { COMPETITION, isWinnerRevealed } from "../../lib/competition";
+import { createPublicClient } from "../../lib/supabase/public";
 import InkFlourish from "../../components/InkFlourish";
 import EnterButton from "./EnterButton";
 import CompetitionEntries from "./CompetitionEntries";
@@ -21,8 +22,34 @@ export const metadata: Metadata = pageMetadata({
 // COMPETITION.winnerRevealsAt has passed.
 export const revalidate = 300;
 
-export default function WeekForChangePage() {
+// The opening lines of the winning poem for the featured card. The stored
+// content is HTML and repeats the title as its first line.
+async function loadWinnerExcerpt() {
+  if (!isWinnerRevealed() || !COMPETITION.winnerId) return null;
+  const supabase = createPublicClient();
+  const { data } = await supabase
+    .from("drafts")
+    .select("title, content")
+    .eq("id", COMPETITION.winnerId)
+    .eq("status", "published")
+    .maybeSingle<{ title: string; content: string }>();
+  if (!data) return null;
+  const lines = data.content
+    .replace(/<\/(p|div|h\d)>|<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;|&rsquo;/g, "\u2019")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines[0]?.toLowerCase() === data.title.trim().toLowerCase()) lines.shift();
+  return { title: data.title, lines: lines.slice(0, 4) };
+}
+
+export default async function WeekForChangePage() {
   const winnerRevealed = isWinnerRevealed();
+  const winner = await loadWinnerExcerpt();
 
   return (
     <main className="min-h-screen bg-cream text-ink-900">
@@ -80,13 +107,36 @@ export default function WeekForChangePage() {
         {winnerRevealed && (
           <Link
             href={COMPETITION.winnerPath}
-            className={`${bodyFont} mb-8 flex items-center justify-between gap-4 rounded-xl border border-gold-600/50 bg-white px-5 py-4 text-[15px] text-brand-900 transition hover:border-gold-600 hover:shadow-sm`}
+            className="group relative mb-8 block overflow-hidden rounded-2xl border border-gold-600/60 bg-[#00142A] px-6 py-8 text-[#FBF6EC] shadow-sm transition hover:shadow-lg md:px-10 md:py-10"
           >
-            <span>
-              <span className="font-medium">The winner is revealed.</span>{" "}
-              <span className="text-ink-600">Read the winning poem.</span>
-            </span>
-            <span aria-hidden="true">&rarr;</span>
+            <div className="pointer-events-none absolute inset-2 rounded-xl border border-[#E8C878]/30" />
+            <p className={`${bodyFont} text-center text-[11px] font-medium uppercase tracking-[0.3em] text-[#E8C878]`}>
+              The winning poem
+            </p>
+            <h2 className={`${headingFont} mt-3 text-center text-3xl font-medium italic text-[#F4C84A] md:text-4xl`}>
+              {winner?.title ?? "A Week For Change, A Lifetime to Act"}
+            </h2>
+            {COMPETITION.winnerName && (
+              <p className={`${bodyFont} mt-2 text-center text-[15px] text-[#FBF6EC]/80`}>
+                by {COMPETITION.winnerName}
+              </p>
+            )}
+            {winner && winner.lines.length > 0 && (
+              <p className={`${headingFont} mx-auto mt-6 max-w-xl text-center text-[19px] leading-8 text-[#FBF6EC]/90`}>
+                {winner.lines.map((line, i) => (
+                  <span key={i}>
+                    {line}
+                    <br />
+                  </span>
+                ))}
+                <span className="text-[#E8C878]">&hellip;</span>
+              </p>
+            )}
+            <p className={`${bodyFont} mt-6 text-center`}>
+              <span className="inline-flex items-center rounded-full bg-maroon-700 px-6 py-2.5 text-sm font-medium text-white transition group-hover:bg-maroon-800">
+                Read the winning poem &rarr;
+              </span>
+            </p>
           </Link>
         )}
 
