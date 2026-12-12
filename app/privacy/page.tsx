@@ -60,7 +60,7 @@ export default function PrivacyPage() {
         </h1>
 
         <p className={`${inter.className} mt-4 text-sm text-[#70655C]`}>
-          Last updated 20 August 2026
+          Last updated 11 December 2026
         </p>
 
         <p
@@ -71,12 +71,27 @@ export default function PrivacyPage() {
           is unclear, email us and we&apos;ll clarify or fix it.
         </p>
 
+        <Section title="Who we are">
+          <p>
+            Qalam (qalam.ie) is the controller of your personal data. You
+            can reach us at{" "}
+            <a
+              href="mailto:owner.qalam@gmail.com"
+              className="text-[#053400] hover:underline"
+            >
+              owner.qalam@gmail.com
+            </a>
+            .
+          </p>
+        </Section>
+
         <Section title="What we collect">
           <p>
             <strong className="text-[#46382F]">Account information:</strong>{" "}
             your email address (for sign-in and account-related emails),
             and anything you choose to add to your profile — display name,
-            bio, and a profile picture.
+            bio, and a profile picture. When you sign up we also record
+            that you agreed to our Terms and this policy, and when.
           </p>
           <p>
             <strong className="text-[#46382F]">Content you create:</strong>{" "}
@@ -148,6 +163,14 @@ export default function PrivacyPage() {
             and we&apos;ll take care of it. If you&apos;re in the EU or UK, this
             includes the rights to access, correct, delete, or export your
             data under GDPR.
+          </p>
+        </Section>
+
+        <Section title="How long we keep it">
+          <p>
+            We keep your data for as long as your account exists. If you ask
+            us to delete your account, we remove it along with the content
+            tied to it.
           </p>
         </Section>
 

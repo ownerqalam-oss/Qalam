@@ -72,7 +72,7 @@ export default function EditorToolbar({ editor }: Props) {
             editor.chain().focus().setHeading({ level: 2 }).run();
           }
         }}
-        className="h-9 rounded-md border-none bg-transparent px-2 text-sm font-medium text-ink-900 outline-none hover:bg-cream-hover font-[family-name:var(--font-body)]"
+        className="h-9 rounded-md border-none bg-transparent px-2 text-sm font-medium text-ink-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-900/40 hover:bg-cream-hover font-[family-name:var(--font-body)]"
       >
         <option value="paragraph">Normal text</option>
         <option value="h1">Heading 1</option>
