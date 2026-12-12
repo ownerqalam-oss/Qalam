@@ -71,6 +71,7 @@ export async function POST(request: NextRequest) {
     .from("drafts")
     .select("id, title, type, is_anonymous, user_id")
     .eq("status", "published")
+    .eq("skip_digest", false)
     .gte("published_at", since);
 
   if (piecesError) {

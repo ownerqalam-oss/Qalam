@@ -31,6 +31,14 @@ interface Draft {
   cover_image_url: string | null;
 }
 
+interface Published {
+  id: number;
+  title: string;
+  type: string;
+  published_at: string;
+  skip_digest: boolean;
+}
+
 interface Writer {
   id: string;
   display_name: string | null;
@@ -48,7 +56,11 @@ export default function AdminPage() {
   const router = useRouter();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [writers, setWriters] = useState<Writer[]>([]);
+<<<<<<< ours
   const [edits, setEdits] = useState<PendingEdit[]>([]);
+=======
+  const [recent, setRecent] = useState<Published[]>([]);
+>>>>>>> theirs
 
   useEffect(() => {
     loadDrafts();
@@ -70,6 +82,7 @@ export default function AdminPage() {
       .eq("status", "submitted")
       .order("submitted_at", { ascending: true });
 
+<<<<<<< ours
     // Edits writers have sent in to already-published pieces
     const { data: editRows } = await supabase
       .from("draft_edits")
@@ -77,6 +90,17 @@ export default function AdminPage() {
       .eq("status", "pending")
       .order("created_at", { ascending: true });
     setEdits(editRows ?? []);
+=======
+    const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: recentData } = await supabase
+      .from("drafts")
+      .select("id, title, type, published_at, skip_digest")
+      .eq("status", "published")
+      .gte("published_at", since)
+      .order("published_at", { ascending: false });
+
+    if (recentData) setRecent(recentData);
+>>>>>>> theirs
 
     if (!error && data) {
       setDrafts(data);
@@ -95,6 +119,22 @@ export default function AdminPage() {
           setWriters(writerData);
         }
       }
+    }
+  }
+
+  async function toggleDigest(piece: Published) {
+    const skip = !piece.skip_digest;
+    setRecent((list) =>
+      list.map((p) => (p.id === piece.id ? { ...p, skip_digest: skip } : p))
+    );
+    const { error } = await supabase.rpc("set_digest_skip", {
+      draft_id: piece.id,
+      skip,
+    });
+    if (error) {
+      setRecent((list) =>
+        list.map((p) => (p.id === piece.id ? { ...p, skip_digest: !skip } : p))
+      );
     }
   }
 
@@ -149,6 +189,42 @@ export default function AdminPage() {
         </div>
 
         <InkFlourish className="mb-10 mt-2 w-[90px]" />
+
+        {recent.length > 0 && (
+          <section className="mb-10 rounded-xl border border-[#DCD4C9] bg-[#E9E2D8] p-6">
+            <h2 className={`${poppins.className} text-xl font-medium text-[#053400]`}>
+              Daily email
+            </h2>
+            <p className={`${inter.className} mt-1 text-sm text-[#70655C]`}>
+              Recently published pieces. Everything is included unless you untick it
+              before the email goes out (10pm Irish time).
+            </p>
+            <ul className="mt-4 space-y-3">
+              {recent.map((piece) => (
+                <li key={piece.id}>
+                  <label
+                    className={`${inter.className} flex cursor-pointer items-center gap-3 text-[15px] text-[#46382F]`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={!piece.skip_digest}
+                      onChange={() => toggleDigest(piece)}
+                      className="h-4 w-4 accent-[#053400]"
+                    />
+                    <span className="font-medium">{piece.title || "Untitled"}</span>
+                    <span className="text-xs text-[#81766D]">
+                      {typeLabel(piece.type)} ·{" "}
+                      {new Date(piece.published_at).toLocaleDateString("en-IE", {
+                        day: "numeric",
+                        month: "short",
+                      })}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <div className="space-y-4">
           {drafts.map((draft, index) => {
