@@ -23,6 +23,7 @@ interface Article {
   user_id: string;
   is_anonymous: boolean;
   cover_image_url: string | null;
+  view_count: number | null;
   likes: { count: number }[];
 }
 
@@ -33,10 +34,15 @@ interface Writer {
 }
 
 type Tab = "latest" | "following";
-type SortMode = "newest" | "top";
+type SortMode = "newest" | "popular" | "read";
+type TypeFilter = "all" | "article" | "poetry" | "reflection" | "story";
 
 function likeCount(article: Article) {
   return article.likes?.[0]?.count ?? 0;
+}
+
+function viewCount(article: Article) {
+  return article.view_count ?? 0;
 }
 
 function HeartIcon({ className }: { className?: string }) {
@@ -61,6 +67,7 @@ export default function JournalContent() {
 
   const [tab, setTab] = useState<Tab>("latest");
   const [sortMode, setSortMode] = useState<SortMode>("newest");
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
 
   useEffect(() => {
     loadArticles();
@@ -130,8 +137,13 @@ export default function JournalContent() {
 
   function sortArticles(list: Article[]) {
     return [...list].sort((a, b) => {
-      if (sortMode === "top") {
+      if (sortMode === "popular") {
         const diff = likeCount(b) - likeCount(a);
+        if (diff !== 0) return diff;
+      }
+
+      if (sortMode === "read") {
+        const diff = viewCount(b) - viewCount(a);
         if (diff !== 0) return diff;
       }
 
@@ -142,20 +154,13 @@ export default function JournalContent() {
     });
   }
 
-  function sectionTitle(type: string) {
-    switch (type) {
-      case "story":
-        return "Short Stories";
-      case "poetry":
-        return "Poetry";
-      case "reflection":
-        return "Reflections";
-      default:
-        return "Articles";
-    }
-  }
-
-  const types = ["article", "story", "poetry", "reflection"];
+  const typeOptions: { value: TypeFilter; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "article", label: "Articles" },
+    { value: "poetry", label: "Poetry" },
+    { value: "reflection", label: "Reflections" },
+    { value: "story", label: "Short Stories" },
+  ];
 
   const visibleArticles = activeTag
     ? articles.filter((article) =>
@@ -164,6 +169,12 @@ export default function JournalContent() {
         )
       )
     : articles;
+
+  const feedArticles = sortArticles(
+    typeFilter === "all"
+      ? visibleArticles
+      : visibleArticles.filter((a) => a.type === typeFilter)
+  );
 
   const followingArticles = sortArticles(
     visibleArticles.filter(
@@ -244,6 +255,8 @@ export default function JournalContent() {
                     <HeartIcon className="h-3 w-3" />
                     {likeCount(post)}
                   </span>
+                  <span className="text-gold-600"> · </span>
+                  {viewCount(post)} {viewCount(post) === 1 ? "view" : "views"}
                 </span>
               </Link>
             ) : (
@@ -270,6 +283,8 @@ export default function JournalContent() {
                     <HeartIcon className="h-3 w-3" />
                     {likeCount(post)}
                   </span>
+                  <span className="text-gold-600"> · </span>
+                  {viewCount(post)} {viewCount(post) === 1 ? "view" : "views"}
                 </span>
               </div>
             )}
@@ -373,18 +388,29 @@ export default function JournalContent() {
                   : "text-ink-600 hover:text-brand-900"
               }`}
             >
-              Newest
+              Latest
             </button>
 
             <button
-              onClick={() => setSortMode("top")}
+              onClick={() => setSortMode("popular")}
               className={`${bodyFont} rounded-full px-4 py-1.5 text-xs font-medium transition ${
-                sortMode === "top"
+                sortMode === "popular"
                   ? "bg-brand-900 text-white"
                   : "text-ink-600 hover:text-brand-900"
               }`}
             >
-              Top
+              Popular
+            </button>
+
+            <button
+              onClick={() => setSortMode("read")}
+              className={`${bodyFont} rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                sortMode === "read"
+                  ? "bg-brand-900 text-white"
+                  : "text-ink-600 hover:text-brand-900"
+              }`}
+            >
+              Most read
             </button>
           </div>
         </div>
@@ -400,29 +426,44 @@ export default function JournalContent() {
           </div>
         )}
 
-        {/* LATEST */}
-        {!loading && tab === "latest" &&
-          types.map((type) => {
-            const posts = sortArticles(
-              visibleArticles.filter((a) => a.type === type)
-            );
+        {/* LATEST: everything in one feed */}
+        {!loading && tab === "latest" && (
+          <>
+            <div
+              role="tablist"
+              aria-label="Filter by type"
+              className="mb-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-border"
+            >
+              {typeOptions.map((option) => (
+                <button
+                  key={option.value}
+                  role="tab"
+                  aria-selected={typeFilter === option.value}
+                  onClick={() => setTypeFilter(option.value)}
+                  className={`${bodyFont} -mb-px border-b-2 pb-3 text-sm font-medium transition ${
+                    typeFilter === option.value
+                      ? "border-brand-900 text-brand-900"
+                      : "border-transparent text-ink-600 hover:text-brand-900"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
 
-            if (posts.length === 0) return null;
+            <div className="space-y-4">
+              {feedArticles.map((post, index) => renderCard(post, index))}
+            </div>
+          </>
+        )}
 
-            return (
-              <section key={type} className="mb-16">
-                <div className="mb-6 flex items-center justify-between border-b border-border pb-5">
-                  <h2 className={`${headingFont} text-3xl font-medium`}>
-                    {sectionTitle(type)}
-                  </h2>
-                </div>
-
-                <div className="space-y-4">
-                  {posts.map((post, index) => renderCard(post, index))}
-                </div>
-              </section>
-            );
-          })}
+        {!loading && tab === "latest" && visibleArticles.length > 0 && feedArticles.length === 0 && (
+          <div className="border border-border py-16 text-center">
+            <p className={`${bodyFont} text-sm text-ink-400`}>
+              Nothing published here yet.
+            </p>
+          </div>
+        )}
 
         {!loading && tab === "latest" && visibleArticles.length === 0 && (
           <div className="border border-border py-16 text-center">
