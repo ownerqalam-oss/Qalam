@@ -56,11 +56,8 @@ export default function AdminPage() {
   const router = useRouter();
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [writers, setWriters] = useState<Writer[]>([]);
-<<<<<<< ours
   const [edits, setEdits] = useState<PendingEdit[]>([]);
-=======
   const [recent, setRecent] = useState<Published[]>([]);
->>>>>>> theirs
 
   useEffect(() => {
     loadDrafts();
@@ -82,7 +79,6 @@ export default function AdminPage() {
       .eq("status", "submitted")
       .order("submitted_at", { ascending: true });
 
-<<<<<<< ours
     // Edits writers have sent in to already-published pieces
     const { data: editRows } = await supabase
       .from("draft_edits")
@@ -90,7 +86,6 @@ export default function AdminPage() {
       .eq("status", "pending")
       .order("created_at", { ascending: true });
     setEdits(editRows ?? []);
-=======
     const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
     const { data: recentData } = await supabase
       .from("drafts")
@@ -100,7 +95,6 @@ export default function AdminPage() {
       .order("published_at", { ascending: false });
 
     if (recentData) setRecent(recentData);
->>>>>>> theirs
 
     if (!error && data) {
       setDrafts(data);
