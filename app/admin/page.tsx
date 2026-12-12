@@ -191,7 +191,7 @@ export default function AdminPage() {
             </h2>
             <p className={`${inter.className} mt-1 text-sm text-[#70655C]`}>
               Recently published pieces. Everything is included unless you untick it
-              before the email goes out (10pm Irish time).
+              before the email goes out (8pm Irish time).
             </p>
             <ul className="mt-4 space-y-3">
               {recent.map((piece) => (

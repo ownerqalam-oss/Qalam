@@ -63,6 +63,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  // The cron fires at 19:00 and 20:00 UTC; only one of those is 8pm in
+  // Ireland depending on daylight saving. Skip the other.
+  const dublinHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "numeric",
+      hour12: false,
+      timeZone: "Europe/Dublin",
+    }).format(new Date())
+  );
+  if (dublinHour !== 20 && request.nextUrl.searchParams.get("force") !== "1") {
+    return NextResponse.json({ skipped: "not 8pm in Ireland" });
+  }
+
   const supabase = createAdminClient();
 
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
