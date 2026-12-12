@@ -408,7 +408,7 @@ export default function EditorContent() {
           disabled={draftStatus === "submitted"}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Untitled"
-          className={`${headingFont} mb-4 w-full border-none bg-transparent text-5xl font-medium text-brand-900 outline-none placeholder:text-[#B8AF9F] md:text-6xl`}
+          className={`${headingFont} mb-4 w-full border-none bg-transparent text-5xl font-medium text-brand-900 outline-none focus-visible:ring-2 focus-visible:ring-brand-900/30 placeholder:text-[#B8AF9F] md:text-6xl`}
         />
 
         {/* PROMPT */}

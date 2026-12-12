@@ -16,6 +16,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSignup(e: React.FormEvent) {
@@ -23,6 +24,11 @@ export default function SignupPage() {
 
     if (password !== confirmPassword) {
       showToast("Passwords do not match.", "error");
+      return;
+    }
+
+    if (!agreed) {
+      showToast("Please tick the box to agree to the Terms and Privacy Policy.", "error");
       return;
     }
 
@@ -36,6 +42,10 @@ export default function SignupPage() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
+      options: {
+        // Keep a record of when this person accepted the terms.
+        data: { accepted_terms_at: new Date().toISOString() },
+      },
     });
 
     if (error) {
@@ -90,50 +100,76 @@ export default function SignupPage() {
 
           {/* EMAIL */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink-900">
+            <label htmlFor="signup-email" className="mb-2 block text-sm font-medium text-ink-900">
               Email
             </label>
 
             <input
+              id="signup-email"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               required
-              className="w-full rounded-lg border border-border bg-white px-4 py-3 text-ink-900 outline-none focus:border-brand-900"
+              className="w-full rounded-lg border border-border bg-white px-4 py-3 text-ink-900 outline-none focus:border-brand-900 focus-visible:ring-2 focus-visible:ring-brand-900/30"
             />
           </div>
 
           {/* PASSWORD */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink-900">
+            <label htmlFor="signup-password" className="mb-2 block text-sm font-medium text-ink-900">
               Password
             </label>
 
             <input
+              id="signup-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="w-full rounded-lg border border-border bg-white px-4 py-3 text-ink-900 outline-none focus:border-brand-900"
+              className="w-full rounded-lg border border-border bg-white px-4 py-3 text-ink-900 outline-none focus:border-brand-900 focus-visible:ring-2 focus-visible:ring-brand-900/30"
             />
           </div>
 
           {/* CONFIRM PASSWORD */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-ink-900">
+            <label htmlFor="signup-confirm" className="mb-2 block text-sm font-medium text-ink-900">
               Confirm Password
             </label>
 
             <input
+              id="signup-confirm"
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
               required
-              className="w-full rounded-lg border border-border bg-white px-4 py-3 text-ink-900 outline-none focus:border-brand-900"
+              className="w-full rounded-lg border border-border bg-white px-4 py-3 text-ink-900 outline-none focus:border-brand-900 focus-visible:ring-2 focus-visible:ring-brand-900/30"
             />
+          </div>
+
+          {/* CONSENT */}
+          <div className="flex items-start gap-3">
+            <input
+              id="signup-agree"
+              type="checkbox"
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              required
+              className="mt-1 h-4 w-4 shrink-0 rounded border-border accent-[#053400] focus-visible:ring-2 focus-visible:ring-brand-900/30"
+            />
+            <label htmlFor="signup-agree" className="text-sm leading-6 text-ink-600">
+              I&apos;m at least 16 and I agree to the{" "}
+              <Link href="/terms" target="_blank" className="font-medium text-brand-900 underline">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" target="_blank" className="font-medium text-brand-900 underline">
+                Privacy Policy
+              </Link>
+              .
+            </label>
           </div>
 
           <Button type="submit" shape="block" disabled={loading} className="w-full">
