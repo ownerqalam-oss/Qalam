@@ -91,6 +91,8 @@ export default function DashboardPage() {
         .from("drafts")
         .select("id, title, created_at, updated_at, status, type, feedback")
         .eq("user_id", user.id)
+        // The FIGO reflection is kept off the author's own dashboard.
+        .neq("id", 106)
         .order("created_at", { ascending: false });
 
       if (draftError) {
