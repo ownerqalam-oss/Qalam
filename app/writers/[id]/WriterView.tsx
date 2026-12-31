@@ -136,6 +136,8 @@ export default function WriterView({
       )
       .eq("user_id", id)
       .eq("status", "published")
+      // The FIGO reflection is kept off the author's own profile.
+      .neq("id", 106)
       .order("published_at", { ascending: false });
 
     if (articleError) {
